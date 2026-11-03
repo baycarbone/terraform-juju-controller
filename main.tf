@@ -22,6 +22,10 @@ resource "juju_controller" "controller" {
   storage_pool            = var.storage_pool
 }
 
+locals {
+  constraints = can(var.bootstrap_constraints) ? "--constraints \"${join(" ", [for k, v in var.bootstrap_constraints : "${k}=${v}"])}\"" : ""
+}
+
 # TODO: Terraform actions are available to enable HA, however actions are not yet supported by OpenTofu, thus we stick with local-exec for now.
 # https://documentation.ubuntu.com/terraform-provider-juju/v1.4.3/howto/manage-controllers/#enable-controller-high-availability
 resource "terraform_data" "juju_enable_ha" {
@@ -29,7 +33,7 @@ resource "terraform_data" "juju_enable_ha" {
   provisioner "local-exec" {
     command = <<-EOT
       echo "$JUJU_PASSWORD" | juju login -c "$CONTROLLER_NAME" "$JUJU_CONTROLLER" -u "$JUJU_USERNAME" --trust --no-prompt
-      juju enable-ha -c "$CONTROLLER_NAME" -n "$HA_COUNT"
+      juju enable-ha -c "$CONTROLLER_NAME" -n "$HA_COUNT" ${local.constraints}
       juju wait-for model "$CONTROLLER_NAME":controller --timeout 3600s --query='forEach(units, unit => (unit.workload-status == "active"))'
     EOT
     environment = {
