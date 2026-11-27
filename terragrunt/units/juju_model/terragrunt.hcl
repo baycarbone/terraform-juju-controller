@@ -7,11 +7,12 @@ terraform {
 }
 
 dependency "juju_bootstrap" {
+  enabled     = try(values.juju_bootstrap_path, null) != null
   config_path = try(values.juju_bootstrap_path, null)
 
   mock_outputs_merge_strategy_with_state = "shallow"
 
-  mock_outputs = {
+  mock_outputs = try(values.juju_bootstrap_path, null) != null ? {
     juju_cloud = "mock-cloud-name"
     juju_controller = {
       lazy_api_check       = true
@@ -20,18 +21,19 @@ dependency "juju_bootstrap" {
       password             = "mock-password"
       ca_certificate       = "mock-ca-certificate"
     }
-  }
+  } : null
 }
 
 dependency "juju_cloud" {
+  enabled     = try(values.juju_cloud_path, null) != null
   config_path = try(values.juju_cloud_path, null)
 
   mock_outputs_merge_strategy_with_state = "shallow"
 
-  mock_outputs = {
+  mock_outputs = try(values.juju_cloud_path, null) != null ? {
     name   = "mock-cloud-name"
     region = "default"
-  }
+  } : null
 }
 
 dependencies {
