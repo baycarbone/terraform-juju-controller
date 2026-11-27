@@ -6,7 +6,9 @@ unit "controller" {
   source = "${get_repo_root()}/terragrunt/units/juju_bootstrap"
   path   = "controller"
 
-  values = local.common.locals.values
+  values = merge(local.common.locals.values, {
+    module_source = "${get_repo_root()}"
+  })
 }
 
 unit "juju_model" {

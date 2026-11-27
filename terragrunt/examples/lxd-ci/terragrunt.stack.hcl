@@ -7,6 +7,6 @@ unit "controller" {
   path   = "controller"
 
   values = merge(local.common.locals.values, {
-    source = "${get_repo_root()}"
+    module_source = "${get_repo_root()}"
   })
 }
