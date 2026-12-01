@@ -3,7 +3,7 @@ output "juju_cloud" {
 }
 
 output "juju_cloud_region" {
-  value = juju_controller.controller.cloud.region.name
+  value = try(juju_controller.controller.cloud.region.name, null)
 }
 
 output "juju_controller" {
