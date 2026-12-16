@@ -16,3 +16,7 @@ output "juju_controller" {
   }
   sensitive = true
 }
+
+output "name" {
+  value = try(juju_controller.controller.name, null)
+}
